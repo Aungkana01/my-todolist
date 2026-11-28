@@ -2,12 +2,188 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My To-Do List</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My To-Do List</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 40px 15px;
+}
+
+.container {
+    max-width: 550px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #0001;
+}
+
+h1 {
+    text-align: center;
+    color: #2563eb;
+}
+
+p {
+    text-align: center;
+    color: #64748b;
+}
+
+.input-area {
+    display: flex;
+    gap: 8px;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    min-width: 0;
+}
+
+button {
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: white;
+    background: #2563eb;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+}
+
+li span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.done {
+    text-decoration: line-through;
+    color: gray;
+}
+
+.delete {
+    background: #ef4444;
+}
+
+</style>
 </head>
+
 <body>
-    <h1>My To-Do List</h1>
-    <p>ระบบบันทึกรายการสิ่งที่ต้องทำ</p>
+
+<div class="container">
+
+<h1>My To-Do List</h1>
+<p>ระบบบันทึกรายการสิ่งที่ต้องทำ</p>
+
+<div class="input-area">
+    <input type="text" id="taskInput"
+           placeholder="เพิ่มรายการสิ่งที่ต้องทำ...">
+    <button onclick="addTask()">เพิ่ม</button>
+</div>
+
+<ul id="taskList"></ul>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function showTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+        span.textContent = task.name;
+
+        if (task.done) {
+            span.classList.add("done");
+        }
+
+        span.onclick = () => {
+            tasks[index].done = !tasks[index].done;
+            saveTasks();
+            showTasks();
+        };
+
+        const del = document.createElement("button");
+        del.textContent = "ลบ";
+        del.className = "delete";
+
+        del.onclick = () => {
+            tasks.splice(index, 1);
+            saveTasks();
+            showTasks();
+        };
+
+        li.appendChild(span);
+        li.appendChild(del);
+        list.appendChild(li);
+    });
+}
+
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const name = input.value.trim();
+
+    if (name === "") {
+        alert("กรุณากรอกรายการ");
+        return;
+    }
+
+    tasks.push({
+        name: name,
+        done: false
+    });
+
+    saveTasks();
+    showTasks();
+
+    input.value = "";
+}
+
+document.getElementById("taskInput")
+    .addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            addTask();
+        }
+    });
+
+showTasks();
+
+</script>
+
 </body>
 </html>
