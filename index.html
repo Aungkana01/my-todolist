@@ -1,245 +1,2351 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My To-Do List</title>
 
 <style>
-* {
-    box-sizing: border-box;
+:root{
+ --bg:#f7f2e9;
+ --paper:#fffdf9;
+ --ink:#302b28;
+ --muted:#82766e;
+ --red:#8f3034;
+ --line:#eadfd3;
+ --soft:#f4e9e2
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--ink);
+ font-family:Arial,Tahoma,sans-serif
+}
+button,input,select,textarea{font:inherit}
+button{
+ border:0;
+ border-radius:9px;
+ padding:10px 14px;
+ background:var(--red);
+ color:white;
+ font-weight:700;
+ cursor:pointer
+}
+button:hover{filter:brightness(.9)}
+button:disabled{opacity:.5}
+input,select,textarea{
+ width:100%;
+ padding:11px;
+ border:1px solid var(--line);
+ border-radius:9px;
+ background:white;
+ color:var(--ink)
+}
+label{
+ display:block;
+ font-size:13px;
+ font-weight:bold;
+ margin:0 0 6px;
+ color:#655951
+}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.auth{
+ min-height:100vh;
+ display:grid;
+ place-items:center;
+ padding:20px
+}
+.card{
+ width:min(430px,100%);
+ padding:28px;
+ background:var(--paper);
+ border:1px solid var(--line);
+ border-radius:18px;
+ box-shadow:0 12px 35px #442b2214
+}
+.brand{
+ color:var(--red);
+ font-weight:900;
+ letter-spacing:2px
+}
+.card h1{margin:14px 0 5px}
+.card p{color:var(--muted);margin:0 0 20px}
+.field{margin:13px 0}
+.error{
+ color:#a3292e;
+ font-size:13px;
+ min-height:18px;
+ margin-top:8px
+}
+.switch{
+ text-align:center;
+ margin-top:16px;
+ font-size:14px
+}
+.link{
+ background:none;
+ color:var(--red);
+ padding:0;
+ text-decoration:underline
+}
+header{
+ height:68px;
+ background:var(--paper);
+ border-bottom:1px solid var(--line);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 max(18px,calc((100% - 1180px)/2))
+}
+.right{
+ display:flex;
+ align-items:center;
+ gap:14px
+}
+.outline{
+ background:transparent;
+ color:var(--red);
+ border:1px solid #d8b9b5
+}
+main{
+ width:min(1180px,calc(100% - 32px));
+ margin:28px auto 55px
+}
+.head{
+ display:flex;
+ align-items:end;
+ justify-content:space-between;
+ gap:12px;
+ margin-bottom:20px
+}
+.head h1{margin:0 0 5px;font-size:28px}
+.head p{margin:0;color:var(--muted)}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:12px;
+ margin-bottom:18px
+}
+.stat,.panel{
+ background:var(--paper);
+ border:1px solid var(--line);
+ border-radius:14px;
+ padding:17px
+}
+.stat span{font-size:13px;color:var(--muted)}
+.stat strong{
+ display:block;
+ font-size:29px;
+ color:var(--red);
+ margin-top:7px
+}
+.grid{
+ display:grid;
+ grid-template-columns:1.7fr 1fr;
+ gap:16px
+}
+.panel h2{font-size:18px;margin:0 0 14px}
+.filters{
+ display:grid;
+ grid-template-columns:1fr 170px 170px;
+ gap:9px;
+ margin-bottom:13px
+}
+.tasks,.cats{display:grid;gap:9px}
+.task,.cat{
+ border:1px solid var(--line);
+ border-radius:11px;
+ padding:13px;
+ display:flex;
+ justify-content:space-between;
+ gap:10px
+}
+.taskmain{min-width:0;flex:1}
+.tasktitle{
+ font-weight:bold;
+ overflow-wrap:anywhere
+}
+.done{
+ text-decoration:line-through;
+ color:#938982
+}
+.meta{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ margin-top:8px;
+ align-items:center
+}
+.pill{
+ font-size:11px;
+ padding:4px 8px;
+ border-radius:20px;
+ background:#f1e9e2;
+ color:#66534a
+}
+.high,.urgent{background:#f7e2df;color:#9b3434}
+.low,.completed{background:#e8f1e9;color:#397653}
+.progress{background:#e9edf7;color:#405d91}
+.actions{
+ display:flex;
+ gap:6px;
+ align-items:start
+}
+.actions button,.cat button{
+ font-size:12px;
+ padding:7px 9px
+}
+.edit{background:#80624e}
+.empty{
+ padding:25px;
+ text-align:center;
+ color:var(--muted);
+ border:1px dashed var(--line);
+ border-radius:10px
+}
+.catform{
+ display:flex;
+ gap:7px;
+ margin-bottom:12px
+}
+.catform input{min-width:0}
+.catname{overflow-wrap:anywhere}
+.catcount{
+ font-size:12px;
+ color:var(--muted);
+ white-space:nowrap
+}
+.backdrop{
+ position:fixed;
+ inset:0;
+ background:#20171388;
+ display:grid;
+ place-items:center;
+ padding:16px;
+ z-index:5
+}
+.modal{
+ width:min(560px,100%);
+ max-height:92vh;
+ overflow:auto;
+ background:var(--paper);
+ border-radius:16px;
+ padding:21px
+}
+.modalhead,.modalactions{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px
+}
+.modalhead h2{margin:0 0 15px}
+.close{
+ background:#eee5dc;
+ color:#4a3e37
+}
+.formgrid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px
+}
+.full{grid-column:1/-1}
+.modalactions{
+ justify-content:flex-end;
+ margin-top:16px
+}
+.notice{
+ background:var(--soft);
+ color:#713b34;
+ padding:10px;
+ border-radius:9px;
+ font-size:12px;
+ margin-top:14px
+}
+@media(max-width:780px){
+ .grid{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .filters{grid-template-columns:1fr 1fr}
+ .filters input{grid-column:1/-1}
+}
+@media(max-width:520px){
+ header{padding:0 12px}
+ .right .username{display:none}
+ main{
+  width:calc(100% - 22px);
+  margin-top:18px
+ }
+ .head{
+  align-items:start;
+  flex-direction:column
+ }
+ .head h1{font-size:24px}
+ .filters,.formgrid{grid-template-columns:1fr}
+ .filters input,.full{grid-column:auto}
+ .task{flex-direction:column}
+ .actions{justify-content:flex-end}
+}
+.notification-item.is-read {
+    opacity: 0.72;
+    background: #f8f5f1;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    margin: 0;
-    padding: 40px 15px;
+.notification-item.unread {
+    border-left: 4px solid #b94b50;
 }
 
-.container {
-    max-width: 600px;
-    margin: auto;
-    background: white;
-    padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 4px 15px #0001;
+.notification-read:disabled,
+.notification-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
-
-h1 {
-    text-align: center;
-    color: #2563eb;
-}
-
-p {
-    text-align: center;
-    color: #64748b;
-}
-
-.input-area {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 15px;
-}
-
-button {
-    border: none;
-    padding: 11px 15px;
-    border-radius: 8px;
-    cursor: pointer;
-    color: white;
-    background: #2563eb;
-}
-
-ul {
-    list-style: none;
-    padding: 0;
-}
-
-li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    background: #f8fafc;
-    padding: 12px;
-    margin-top: 10px;
-    border-radius: 8px;
-}
-
-.task-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.task-name {
-    font-weight: bold;
-    overflow-wrap: anywhere;
-    cursor: pointer;
-}
-
-.task-date {
-    font-size: 13px;
-    color: #64748b;
-    margin-top: 6px;
-}
-
-.done {
-    text-decoration: line-through;
-    color: gray;
-}
-
-.delete {
-    background: #ef4444;
-}
-
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<!-- LOGIN / REGISTER -->
+<section id="auth" class="auth">
+ <div class="card">
+  <div class="brand">MY TO-DO LIST</div>
 
-<h1>My To-Do List</h1>
-<p>ระบบบันทึกรายการสิ่งที่ต้องทำ</p>
+  <div id="loginPanel">
+   <h1>ยินดีต้อนรับ</h1>
+   <p>เข้าสู่ระบบเพื่อจัดการรายการงานของคุณ</p>
 
-<div class="input-area">
+   <form id="loginForm">
+    <div class="field">
+     <label>อีเมล</label>
+     <input id="loginEmail" type="email" required>
+    </div>
 
-    <input type="text" id="taskInput"
-           placeholder="กรอกรายการสิ่งที่ต้องทำ">
+    <div class="field">
+     <label>รหัสผ่าน</label>
+     <input id="loginPassword" type="password" required>
+    </div>
 
-    <label for="taskDate">เลือกวันที่และเวลา</label>
+    <button style="width:100%">เข้าสู่ระบบ</button>
+   </form>
 
-    <input type="datetime-local" id="taskDate">
+   <div id="loginError" class="error"></div>
 
-    <button onclick="addTask()">+ เพิ่มรายการ</button>
+   <div class="switch">
+    ยังไม่มีบัญชี?
+    <button class="link" type="button" id="toRegister">
+     สมัครสมาชิก
+    </button>
+   </div>
+  </div>
 
-</div>
+  <div id="registerPanel" class="hidden">
+   <h1>สร้างบัญชีใหม่</h1>
+   <p>สมัครสมาชิกเพื่อเริ่มจัดการงาน</p>
 
-<ul id="taskList"></ul>
+   <form id="registerForm">
+    <div class="field">
+     <label>ชื่อ-นามสกุล</label>
+     <input id="fullName" maxlength="150" required>
+    </div>
 
+    <div class="field">
+     <label>อีเมล</label>
+     <input id="regEmail" type="email" required>
+    </div>
+
+    <div class="field">
+     <label>รหัสผ่าน (8-72 ตัวอักษร)</label>
+     <input
+      id="regPassword"
+      type="password"
+      minlength="8"
+      maxlength="72"
+      required
+     >
+    </div>
+
+    <button style="width:100%">สมัครสมาชิก</button>
+   </form>
+
+   <div id="registerError" class="error"></div>
+
+   <div class="switch">
+    มีบัญชีแล้ว?
+    <button class="link" type="button" id="toLogin">
+     เข้าสู่ระบบ
+    </button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- MAIN APPLICATION -->
+<section id="app" class="hidden">
+
+ <header>
+  <div class="brand">MY TO-DO LIST</div>
+
+  <div class="right">
+   <span id="username" class="username muted"></span>
+   <button id="logout" class="outline">ออกจากระบบ</button>
+  </div>
+ </header>
+
+ <main>
+
+  <div class="head">
+   <div>
+    <h1>ภาพรวมงานของฉัน</h1>
+    <p>วางแผน จัดลำดับ และติดตามงานในแต่ละวัน</p>
+   </div>
+
+   <button id="addTask">+ เพิ่มงานใหม่</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="stats">
+
+   <div class="stat">
+    <span>งานทั้งหมด</span>
+    <strong id="total">0</strong>
+   </div>
+
+   <div class="stat">
+    <span>รอดำเนินการ</span>
+    <strong id="pending">0</strong>
+   </div>
+
+   <div class="stat">
+    <span>กำลังดำเนินการ</span>
+    <strong id="progressCount">0</strong>
+   </div>
+
+   <div class="stat">
+    <span>เสร็จสิ้น</span>
+    <strong id="completedCount">0</strong>
+   </div>
+
+  </div>
+
+  <div class="grid">
+
+   <!-- TASK LIST -->
+   <section class="panel">
+    <h2>รายการงาน</h2>
+
+    <div class="filters">
+
+     <input
+      id="search"
+      type="search"
+      placeholder="ค้นหางาน..."
+     >
+
+     <select id="statusFilter">
+      <option value="">ทุกสถานะ</option>
+      <option value="Pending">รอดำเนินการ</option>
+      <option value="In Progress">กำลังดำเนินการ</option>
+      <option value="Completed">เสร็จสิ้น</option>
+     </select>
+
+     <select id="priorityFilter">
+      <option value="">ทุกความสำคัญ</option>
+      <option value="Low">ต่ำ</option>
+      <option value="Medium">ปานกลาง</option>
+      <option value="High">สูง</option>
+      <option value="Urgent">เร่งด่วน</option>
+     </select>
+
+    </div>
+
+    <div id="taskList" class="tasks">
+     <div class="empty">กำลังโหลด...</div>
+    </div>
+   </section>
+
+   <!-- CATEGORIES -->
+   <aside class="panel">
+    <h2>หมวดหมู่</h2>
+
+    <form id="catForm" class="catform">
+     <input
+      id="catName"
+      maxlength="100"
+      placeholder="ชื่อหมวดหมู่ใหม่"
+      required
+     >
+     <button>เพิ่ม</button>
+    </form>
+
+    <div id="catList" class="cats"></div>
+
+    <div class="notice">
+     หากหมวดหมู่มีงานใช้งานอยู่ ฐานข้อมูลอาจปฏิเสธการลบ
+     เพื่อป้องกันข้อมูลสูญหาย
+    </div>
+   </aside>
+
+  </div>
+ </main>
+</section>
+
+<!-- TASK MODAL -->
+<div id="backdrop" class="backdrop hidden">
+
+ <div class="modal">
+
+  <div class="modalhead">
+   <h2 id="modalTitle">เพิ่มงานใหม่</h2>
+   <button type="button" id="close" class="close">ปิด</button>
+  </div>
+
+  <form id="taskForm">
+
+   <input id="taskId" type="hidden">
+
+   <div class="formgrid">
+
+    <div class="full">
+     <label>ชื่องาน *</label>
+     <input id="title" maxlength="255" required>
+    </div>
+
+    <div class="full">
+     <label>รายละเอียด</label>
+     <textarea id="description" rows="3"></textarea>
+    </div>
+
+    <div>
+     <label>กำหนดวันและเวลา</label>
+     <input id="due" type="datetime-local">
+    </div>
+
+    <div>
+     <label>หมวดหมู่</label>
+     <select id="category">
+      <option value="">ไม่ระบุ</option>
+     </select>
+    </div>
+
+    <div>
+     <label>ความสำคัญ</label>
+     <select id="priority">
+      <option value="Low">ต่ำ</option>
+      <option value="Medium" selected>ปานกลาง</option>
+      <option value="High">สูง</option>
+      <option value="Urgent">เร่งด่วน</option>
+     </select>
+    </div>
+
+    <div id="statusBox" class="hidden">
+     <label>สถานะ</label>
+     <select id="taskStatus">
+      <option value="Pending">รอดำเนินการ</option>
+      <option value="In Progress">กำลังดำเนินการ</option>
+      <option value="Completed">เสร็จสิ้น</option>
+     </select>
+    </div>
+
+   </div>
+
+   <div id="formError" class="error"></div>
+
+   <div class="modalactions">
+    <button type="button" id="cancel" class="outline">
+     ยกเลิก
+    </button>
+    <button id="save">บันทึกงาน</button>
+   </div>
+
+  </form>
+ </div>
 </div>
 
 <script>
+const API = "http://localhost:3000/api";
+const TK = "myTodoToken";
+const UK = "myTodoUser";
 
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let tasks = [];
+let categories = [];
+let user = null;
 
-function saveTasks() {
-    localStorage.setItem("tasks", JSON.stringify(tasks));
+const $ = id => document.getElementById(id);
+
+const token = () => localStorage.getItem(TK);
+
+
+// ==============================
+// API REQUEST
+// ==============================
+
+async function request(path, opt = {}) {
+
+ let headers = {...(opt.headers || {})};
+
+ if (token()) {
+  headers.Authorization = "Bearer " + token();
+ }
+
+ if (opt.body) {
+  headers["Content-Type"] = "application/json; charset=utf-8";
+ }
+
+ let r = await fetch(API + path, {
+  ...opt,
+  headers
+ });
+
+ let raw = await r.text();
+ let d = {};
+
+ try {
+  d = raw ? JSON.parse(raw) : {};
+ } catch {
+  d = {message: raw};
+ }
+
+ if (!r.ok) {
+
+  if (r.status === 401 && token()) {
+   logout(false);
+  }
+
+  throw Error(d.message || "เกิดข้อผิดพลาด " + r.status);
+ }
+
+ return d;
 }
 
-function showTasks() {
 
-    const list = document.getElementById("taskList");
-    list.innerHTML = "";
+// ==============================
+// AUTHENTICATION
+// ==============================
 
-    tasks.forEach((task, index) => {
+function auth(mode = "login") {
 
-        const li = document.createElement("li");
+ $("auth").classList.remove("hidden");
+ $("app").classList.add("hidden");
 
-        const info = document.createElement("div");
-        info.className = "task-info";
+ $("loginPanel").classList.toggle(
+  "hidden",
+  mode !== "login"
+ );
 
-        const name = document.createElement("div");
-        name.className = "task-name";
-        name.textContent = task.name;
+ $("registerPanel").classList.toggle(
+  "hidden",
+  mode !== "register"
+ );
+}
 
-        if (task.done) {
-            name.classList.add("done");
-        }
 
-        name.onclick = () => {
-            tasks[index].done = !tasks[index].done;
-            saveTasks();
-            showTasks();
-        };
+function logout(show = true) {
 
-        const date = document.createElement("div");
-        date.className = "task-date";
+ localStorage.removeItem(TK);
+ localStorage.removeItem(UK);
 
-        if (task.dateTime) {
-            date.textContent = "📅 " +
-                new Date(task.dateTime).toLocaleString("th-TH", {
-                    dateStyle: "long",
-                    timeStyle: "short"
-                });
-        } else {
-            date.textContent = "📅 ไม่ได้กำหนดวันเวลา";
-        }
+ user = null;
+ tasks = [];
+ categories = [];
 
-        info.appendChild(name);
-        info.appendChild(date);
+ if (show) {
+  auth();
+ }
+}
 
-        const del = document.createElement("button");
-        del.textContent = "ลบ";
-        del.className = "delete";
 
-        del.onclick = () => {
-            tasks.splice(index, 1);
-            saveTasks();
-            showTasks();
-        };
+$("toRegister").onclick = () => auth("register");
+$("toLogin").onclick = () => auth();
+$("logout").onclick = () => logout();
 
-        li.appendChild(info);
-        li.appendChild(del);
 
-        list.appendChild(li);
+$("loginForm").onsubmit = async e => {
 
+ e.preventDefault();
+
+ $("loginError").textContent = "";
+
+ try {
+
+  let d = await request("/auth/login", {
+   method: "POST",
+
+   body: JSON.stringify({
+    email: $("loginEmail").value.trim(),
+    password: $("loginPassword").value
+   })
+  });
+
+  localStorage.setItem(TK, d.token);
+  localStorage.setItem(UK, JSON.stringify(d.user));
+
+  user = d.user;
+
+  await start();
+
+ } catch (x) {
+
+  $("loginError").textContent = x.message;
+
+ }
+};
+
+
+$("registerForm").onsubmit = async e => {
+
+ e.preventDefault();
+
+ $("registerError").textContent = "";
+
+ try {
+
+  await request("/auth/register", {
+   method: "POST",
+
+   body: JSON.stringify({
+    fullName: $("fullName").value.trim(),
+    email: $("regEmail").value.trim(),
+    password: $("regPassword").value
+   })
+  });
+
+  $("registerError").textContent =
+   "สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ";
+
+  $("registerForm").reset();
+
+  setTimeout(() => auth(), 1000);
+
+ } catch (x) {
+
+  $("registerError").textContent = x.message;
+
+ }
+
+};
+
+
+// ==============================
+// HELPER FUNCTIONS
+// ==============================
+
+function esc(v) {
+
+ return String(v ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+ }[c]));
+
+}
+
+
+function pLabel(v) {
+
+ return ({
+  Low: "ต่ำ",
+  Medium: "ปานกลาง",
+  High: "สูง",
+  Urgent: "เร่งด่วน"
+ })[v] || v;
+
+}
+
+
+function sLabel(v) {
+
+ return ({
+  Pending: "รอดำเนินการ",
+  "In Progress": "กำลังดำเนินการ",
+  Completed: "เสร็จสิ้น"
+ })[v] || v;
+
+}
+
+
+function dateText(v) {
+
+ if (!v) return "ไม่ได้กำหนดวันเวลา";
+
+ let d = new Date(v);
+
+ return isNaN(d)
+  ? ""
+  : d.toLocaleString("th-TH", {
+     dateStyle: "medium",
+     timeStyle: "short"
     });
 
 }
 
-function addTask() {
 
-    const input = document.getElementById("taskInput");
-    const dateInput = document.getElementById("taskDate");
+// ==============================
+// LOAD DATA
+// ==============================
 
-    const name = input.value.trim();
-    const dateTime = dateInput.value;
+async function load() {
 
-    if (name === "") {
-        alert("กรุณากรอกรายการ");
-        return;
-    }
+ let [t, c, d] = await Promise.all([
+  request("/tasks"),
+  request("/categories"),
+  request("/dashboard")
+ ]);
 
-    if (dateTime === "") {
-        alert("กรุณาเลือกวันที่และเวลา");
-        return;
-    }
+ tasks = t.tasks || [];
+ categories = c.categories || [];
 
-    tasks.push({
-        name: name,
-        dateTime: dateTime,
-        done: false
-    });
+ let s = d.summary || {};
 
-    saveTasks();
-    showTasks();
+ $("total").textContent = s.TotalTasks ?? 0;
+ $("pending").textContent = s.PendingTasks ?? 0;
 
-    input.value = "";
-    dateInput.value = "";
+ $("progressCount").textContent =
+  s.InProgressTasks ?? 0;
+
+ $("completedCount").textContent =
+  s.CompletedTasks ?? 0;
+
+ renderCats();
+ renderOptions();
+ renderTasks();
 
 }
 
-document.getElementById("taskInput")
-.addEventListener("keydown", function(event) {
-    if (event.key === "Enter") {
-        addTask();
-    }
+
+// ==============================
+// RENDER TASKS
+// ==============================
+
+function renderTasks() {
+
+ let q = $("search").value.toLowerCase().trim();
+ let st = $("statusFilter").value;
+ let pr = $("priorityFilter").value;
+
+ let rows = tasks.filter(t =>
+
+  (!q ||
+   (`${t.Title || ""} ${t.Description || ""}`)
+    .toLowerCase()
+    .includes(q)
+  )
+
+  && (!st || t.Status === st)
+  && (!pr || t.Priority === pr)
+
+ );
+
+ if (!rows.length) {
+
+  $("taskList").innerHTML = `
+   <div class="empty">
+    ${tasks.length
+     ? "ไม่พบงานที่ตรงกับตัวกรอง"
+     : "ยังไม่มีงาน กดเพิ่มงานใหม่เพื่อเริ่มต้น"}
+   </div>
+  `;
+
+  return;
+
+ }
+
+
+ $("taskList").innerHTML = rows.map(t => {
+
+  let c = categories.find(
+   x => x.CategoryID === t.CategoryID
+  );
+
+  let sc =
+   t.Status === "In Progress"
+    ? "progress"
+    : t.Status === "Completed"
+     ? "completed"
+     : "";
+
+  return `
+   <article class="task">
+
+    <div class="taskmain">
+
+     <div class="tasktitle ${
+      t.Status === "Completed" ? "done" : ""
+     }">
+      ${esc(t.Title)}
+     </div>
+
+     ${
+      t.Description
+       ? `<div class="small muted"
+          style="margin-top:5px;white-space:pre-wrap">
+          ${esc(t.Description)}
+         </div>`
+       : ""
+     }
+
+     <div class="meta">
+
+      <span class="pill ${t.Priority.toLowerCase()}">
+       ${pLabel(t.Priority)}
+      </span>
+
+      <span class="pill ${sc}">
+       ${sLabel(t.Status)}
+      </span>
+
+      <span class="pill">
+       ${esc(c?.CategoryName || "ไม่มีหมวดหมู่")}
+      </span>
+
+      <span class="small muted">
+       📅 ${esc(dateText(t.DueDateTime))}
+      </span>
+
+     </div>
+    </div>
+
+    <div class="actions">
+     <button class="edit" data-edit="${t.TaskID}">
+      แก้ไข
+     </button>
+
+     <button class="danger" data-del="${t.TaskID}">
+      ลบ
+     </button>
+    </div>
+
+   </article>
+  `;
+
+ }).join("");
+
+}
+
+
+// ==============================
+// RENDER CATEGORIES
+// ==============================
+
+function renderCats() {
+
+ if (!categories.length) {
+
+  $("catList").innerHTML =
+   '<div class="empty">ยังไม่มีหมวดหมู่</div>';
+
+  return;
+
+ }
+
+ $("catList").innerHTML = categories.map(c => `
+
+  <div class="cat">
+
+   <span class="catname">
+    ${esc(c.CategoryName)}
+   </span>
+
+   <span class="catcount">
+
+    ${
+     tasks.filter(
+      t => t.CategoryID === c.CategoryID
+     ).length
+    } งาน
+
+    <button
+     class="danger"
+     data-catdel="${c.CategoryID}">
+     ลบ
+    </button>
+
+   </span>
+
+  </div>
+
+ `).join("");
+
+}
+
+
+function renderOptions(selected = "") {
+
+ $("category").innerHTML =
+  '<option value="">ไม่ระบุ</option>' +
+
+  categories.map(c => `
+   <option value="${c.CategoryID}">
+    ${esc(c.CategoryName)}
+   </option>
+  `).join("");
+
+ $("category").value = selected
+  ? String(selected)
+  : "";
+
+}
+
+
+// ==============================
+// TASK ACTIONS
+// ==============================
+
+$("taskList").onclick = async e => {
+
+ let id = e.target.dataset.edit;
+ let del = e.target.dataset.del;
+
+ if (id) {
+
+  let t = tasks.find(x => x.TaskID === +id);
+
+  if (t) openModal(t);
+
+ }
+
+ if (del && confirm("ยืนยันลบงานนี้?")) {
+
+  try {
+
+   await request("/tasks/" + del, {
+    method: "DELETE"
+   });
+
+   await load();
+
+  } catch (x) {
+
+   alert(x.message);
+
+  }
+
+ }
+
+};
+
+
+// ==============================
+// CATEGORY ACTIONS
+// ==============================
+
+$("catList").onclick = async e => {
+
+ let id = e.target.dataset.catdel;
+
+ if (id && confirm("ยืนยันลบหมวดหมู่นี้?")) {
+
+  try {
+
+   await request("/categories/" + id, {
+    method: "DELETE"
+   });
+
+   await load();
+
+  } catch (x) {
+
+   alert(x.message);
+
+  }
+
+ }
+
+};
+
+
+$("catForm").onsubmit = async e => {
+
+ e.preventDefault();
+
+ try {
+
+  await request("/categories", {
+   method: "POST",
+
+   body: JSON.stringify({
+    categoryName: $("catName").value.trim()
+   })
+  });
+
+  $("catName").value = "";
+
+  await load();
+
+ } catch (x) {
+
+  alert(x.message);
+
+ }
+
+};
+
+
+// ==============================
+// TASK MODAL
+// ==============================
+
+function localValue(v) {
+
+ if (!v) return "";
+
+ let d = new Date(v);
+
+ if (isNaN(d)) return "";
+
+ return new Date(
+  d.getTime() - d.getTimezoneOffset() * 60000
+ ).toISOString().slice(0, 16);
+
+}
+
+
+function openModal(t = null) {
+
+ $("taskForm").reset();
+
+ $("formError").textContent = "";
+
+ $("taskId").value = t?.TaskID || "";
+
+ $("modalTitle").textContent =
+  t ? "แก้ไขงาน" : "เพิ่มงานใหม่";
+
+ $("title").value = t?.Title || "";
+
+ $("description").value =
+  t?.Description || "";
+
+ $("due").value =
+  localValue(t?.DueDateTime);
+
+ $("priority").value =
+  t?.Priority || "Medium";
+
+ $("taskStatus").value =
+  t?.Status || "Pending";
+
+ renderOptions(t?.CategoryID);
+
+ $("statusBox").classList.toggle(
+  "hidden",
+  !t
+ );
+
+ $("backdrop").classList.remove("hidden");
+
+}
+
+
+function closeModal() {
+
+ $("backdrop").classList.add("hidden");
+
+}
+
+
+$("addTask").onclick = () => openModal();
+
+$("close").onclick = closeModal;
+$("cancel").onclick = closeModal;
+
+$("backdrop").onclick = e => {
+
+ if (e.target === $("backdrop")) {
+  closeModal();
+ }
+
+};
+
+
+// ==============================
+// SAVE TASK
+// ==============================
+
+$("taskForm").onsubmit = async e => {
+
+ e.preventDefault();
+
+ let id = $("taskId").value;
+
+ let due = $("due").value;
+
+ let p = {
+
+  title: $("title").value.trim(),
+
+  description:
+   $("description").value.trim() || null,
+
+  dueDateTime:
+   due ? new Date(due).toISOString() : null,
+
+  priority: $("priority").value,
+
+  categoryID:
+   $("category").value
+    ? Number($("category").value)
+    : null
+
+ };
+
+ if (id) {
+  p.status = $("taskStatus").value;
+ }
+
+ try {
+
+  $("save").disabled = true;
+
+  await request(
+   id ? "/tasks/" + id : "/tasks",
+   {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(p)
+   }
+  );
+
+  closeModal();
+
+  await load();
+
+ } catch (x) {
+
+  $("formError").textContent = x.message;
+
+ } finally {
+
+  $("save").disabled = false;
+
+ }
+
+};
+
+
+// ==============================
+// SEARCH AND FILTER
+// ==============================
+
+["search", "statusFilter", "priorityFilter"].forEach(id => {
+
+ $(id).addEventListener("input", renderTasks);
+
 });
 
-showTasks();
+
+// ==============================
+// START APPLICATION
+// ==============================
+
+async function start() {
+
+ if (!token()) {
+  auth();
+  return;
+ }
+
+ try {
+
+  let raw = localStorage.getItem(UK);
+
+  user = raw ? JSON.parse(raw) : null;
+
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  $("username").textContent =
+   user?.fullName || "";
+
+  await load();
+
+ } catch (x) {
+
+  $("taskList").innerHTML = `
+   <div class="empty">
+    ${esc(x.message)}
+    <br>
+    ตรวจสอบว่า Backend ทำงานอยู่ที่ localhost:3000
+   </div>
+  `;
+
+ }
+
+}
+
+start();
 
 </script>
+
+
+<style>
+/* Calendar */
+.calendar-section {
+    margin: 28px 0;
+    padding: 24px;
+    background: #fffdf9;
+    border: 1px solid #eee5dc;
+    border-radius: 16px;
+    color: #302923;
+}
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+.calendar-header h2 { margin: 0; font-size: 22px; }
+.calendar-controls { display: flex; gap: 8px; align-items: center; }
+.calendar-controls button {
+    border: 1px solid #eadbd2;
+    background: #fff;
+    color: #9d3b35;
+    border-radius: 8px;
+    padding: 8px 13px;
+    cursor: pointer;
+}
+.calendar-controls button:hover { background: #f8eeea; }
+.calendar-month {
+    min-width: 145px;
+    text-align: center;
+    font-weight: 600;
+}
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-top: 1px solid #eee5dc;
+    border-left: 1px solid #eee5dc;
+}
+.calendar-weekday, .calendar-day {
+    min-width: 0;
+    border-right: 1px solid #eee5dc;
+    border-bottom: 1px solid #eee5dc;
+}
+.calendar-weekday {
+    padding: 12px 4px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    background: #f8f2ed;
+}
+.calendar-day {
+    min-height: 105px;
+    padding: 7px;
+    background: white;
+    cursor: pointer;
+}
+.calendar-day:hover { background: #fff7f2; }
+.calendar-day.other-month { background: #faf8f5; color: #b8ada4; }
+.calendar-day.today { background: #fff0eb; }
+.calendar-day.selected { outline: 2px solid #b94b43; outline-offset: -2px; }
+.calendar-date { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.calendar-event {
+    display: block;
+    margin: 4px 0;
+    padding: 4px 5px;
+    border-radius: 5px;
+    background: #f8e6e2;
+    color: #963c35;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.calendar-event.completed {
+    background: #e6f1e7;
+    color: #367444;
+}
+.calendar-event.in-progress {
+    background: #fff0d9;
+    color: #94631b;
+}
+.calendar-detail {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #f8f3ee;
+}
+.calendar-detail h3 { margin: 0 0 12px; font-size: 17px; }
+.calendar-task {
+    padding: 12px;
+    margin-top: 8px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #b94b43;
+}
+.calendar-task small { color: #81766e; }
+.calendar-empty { color: #81766e; padding: 10px 0; }
+@media(max-width:600px) {
+    .calendar-section { padding: 12px; }
+    .calendar-day { min-height: 75px; padding: 4px; }
+    .calendar-event { font-size: 9px; padding: 3px; }
+    .calendar-weekday { font-size: 11px; }
+}
+</style>
+
+<section class="calendar-section" id="todoCalendar">
+    <div class="calendar-header">
+        <h2>ปฏิทินงานของฉัน</h2>
+        <div class="calendar-controls">
+            <button type="button" id="calendarPrev">ก่อนหน้า</button>
+            <span class="calendar-month" id="calendarMonth"></span>
+            <button type="button" id="calendarNext">ถัดไป</button>
+            <button type="button" id="calendarToday">วันนี้</button>
+        </div>
+    </div>
+
+    <div class="calendar-grid" id="calendarGrid"></div>
+
+    <div class="calendar-detail">
+        <h3 id="calendarSelectedDate">งานตามวันที่เลือก</h3>
+        <div id="calendarTaskList" class="calendar-empty">
+            เลือกวันที่เพื่อดูรายการงาน
+        </div>
+    </div>
+</section>
+
+<script>
+(() => {
+    const API = "http://localhost:3000/api";
+    const tokenKey = "myTodoToken";
+
+    let currentDate = new Date();
+    let selectedDate = new Date();
+    let calendarTasks = [];
+
+    const grid = document.getElementById("calendarGrid");
+    const monthLabel = document.getElementById("calendarMonth");
+    const detailTitle = document.getElementById("calendarSelectedDate");
+    const taskList = document.getElementById("calendarTaskList");
+
+    const weekdays = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
+
+    function pad(n) {
+        return String(n).padStart(2, "0");
+    }
+
+    function dateKey(date) {
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function parseDate(value) {
+        if (!value) return null;
+        const d = new Date(value);
+        return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function getTaskDate(task) {
+        return parseDate(
+            task.dueDateTime ?? task.DueDateTime ??
+            task.dueDate ?? task.DueDate
+        );
+    }
+
+    function getTaskTitle(task) {
+        return task.title ?? task.Title ?? "ไม่มีชื่องาน";
+    }
+
+    function getTaskStatus(task) {
+        return task.status ?? task.Status ?? "Pending";
+    }
+
+    function renderCalendar() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+
+        monthLabel.textContent = new Intl.DateTimeFormat("th-TH", {
+            month: "long",
+            year: "numeric"
+        }).format(currentDate);
+
+        grid.innerHTML = "";
+
+        weekdays.forEach(day => {
+            const el = document.createElement("div");
+            el.className = "calendar-weekday";
+            el.textContent = day;
+            grid.appendChild(el);
+        });
+
+        const firstDay = new Date(year, month, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const startDate = new Date(year, month, 1 - startOffset);
+
+        for (let i = 0; i < 42; i++) {
+            const day = new Date(startDate);
+            day.setDate(startDate.getDate() + i);
+
+            const key = dateKey(day);
+            const isCurrentMonth = day.getMonth() === month;
+            const isToday = key === dateKey(new Date());
+            const isSelected = key === dateKey(selectedDate);
+
+            const cell = document.createElement("div");
+            cell.className = "calendar-day";
+            if (!isCurrentMonth) cell.classList.add("other-month");
+            if (isToday) cell.classList.add("today");
+            if (isSelected) cell.classList.add("selected");
+
+            const dateNumber = document.createElement("div");
+            dateNumber.className = "calendar-date";
+            dateNumber.textContent = day.getDate();
+            cell.appendChild(dateNumber);
+
+            const dayTasks = calendarTasks.filter(task => {
+                const due = getTaskDate(task);
+                return due && dateKey(due) === key;
+            });
+
+            dayTasks.slice(0, 3).forEach(task => {
+                const event = document.createElement("span");
+                event.className = "calendar-event";
+
+                const status = getTaskStatus(task).toLowerCase();
+                if (status === "completed") event.classList.add("completed");
+                if (status === "in progress") event.classList.add("in-progress");
+
+                event.textContent = getTaskTitle(task);
+                cell.appendChild(event);
+            });
+
+            if (dayTasks.length > 3) {
+                const more = document.createElement("small");
+                more.textContent = `+${dayTasks.length - 3} งาน`;
+                cell.appendChild(more);
+            }
+
+            cell.addEventListener("click", () => {
+                selectedDate = new Date(day);
+                renderCalendar();
+                renderSelectedTasks();
+            });
+
+            grid.appendChild(cell);
+        }
+
+        renderSelectedTasks();
+    }
+
+    function renderSelectedTasks() {
+        const key = dateKey(selectedDate);
+
+        detailTitle.textContent = new Intl.DateTimeFormat("th-TH", {
+            dateStyle: "full"
+        }).format(selectedDate);
+
+        const tasks = calendarTasks.filter(task => {
+            const due = getTaskDate(task);
+            return due && dateKey(due) === key;
+        });
+
+        if (!tasks.length) {
+            taskList.innerHTML = '<div class="calendar-empty">ไม่มีงานที่กำหนดส่งในวันนี้</div>';
+            return;
+        }
+
+        taskList.innerHTML = tasks.map(task => {
+            const due = getTaskDate(task);
+            const status = getTaskStatus(task);
+            const priority = task.priority ?? task.Priority ?? "-";
+
+            return `
+                <div class="calendar-task">
+                    <strong>${escapeHTML(getTaskTitle(task))}</strong>
+                    <br>
+                    <small>
+                        เวลา ${due ? due.toLocaleTimeString("th-TH", {
+                            hour: "2-digit", minute: "2-digit"
+                        }) : "-"}
+                        · ความสำคัญ ${escapeHTML(priority)}
+                        · สถานะ ${escapeHTML(status)}
+                    </small>
+                </div>
+            `;
+        }).join("");
+    }
+
+    async function loadCalendarTasks() {
+        const token = localStorage.getItem(tokenKey);
+
+        if (!token) {
+            taskList.textContent = "กรุณาเข้าสู่ระบบก่อนดูปฏิทิน";
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API}/tasks`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(response.status === 401
+                    ? "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่"
+                    : `โหลดงานไม่สำเร็จ (${response.status})`);
+            }
+
+            const data = await response.json();
+
+            const tasks = Array.isArray(data)
+                ? data
+                : data.tasks ?? data.data ?? data.recordset ?? [];
+
+            calendarTasks = Array.isArray(tasks) ? tasks : [];
+            renderCalendar();
+
+        } catch (error) {
+            taskList.textContent = error.message;
+            console.error("Calendar error:", error);
+        }
+    }
+
+    document.getElementById("calendarPrev").addEventListener("click", () => {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        renderCalendar();
+    });
+
+    document.getElementById("calendarNext").addEventListener("click", () => {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        renderCalendar();
+    });
+
+    document.getElementById("calendarToday").addEventListener("click", () => {
+        currentDate = new Date();
+        selectedDate = new Date();
+        renderCalendar();
+    });
+
+    loadCalendarTasks();
+
+    // อัปเดตปฏิทินเมื่อมีการเปลี่ยนหน้า/กลับมาเปิดแท็บ
+    window.addEventListener("focus", loadCalendarTasks);
+})();
+</script>
+
+<style>
+.report-section {
+    margin: 28px 0;
+    padding: 24px;
+    background: #fffdf9;
+    border: 1px solid #eee5dc;
+    border-radius: 16px;
+    color: #302923;
+}
+.report-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.report-heading h2 { margin: 0; }
+.report-refresh {
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 15px;
+    background: #a9443d;
+    color: white;
+    cursor: pointer;
+}
+.report-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 12px;
+}
+.report-card {
+    background: #f8f2ed;
+    padding: 17px;
+    border-radius: 12px;
+}
+.report-card span { color: #776b62; font-size: 13px; }
+.report-card strong {
+    display: block;
+    font-size: 28px;
+    margin-top: 7px;
+}
+.report-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 20px;
+}
+.report-panel {
+    background: #fff;
+    border: 1px solid #eee5dc;
+    border-radius: 12px;
+    padding: 18px;
+}
+.report-panel h3 { margin: 0 0 18px; font-size: 17px; }
+.report-row { margin: 14px 0; }
+.report-row-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+.report-track {
+    height: 11px;
+    background: #eee9e4;
+    border-radius: 20px;
+    overflow: hidden;
+}
+.report-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 20px;
+    background: #b94b43;
+    transition: width .4s;
+}
+.report-fill.green { background: #57936a; }
+.report-fill.orange { background: #d39a42; }
+.report-fill.purple { background: #8870a9; }
+.report-progress {
+    height: 16px;
+    border-radius: 20px;
+    background: #eee9e4;
+    overflow: hidden;
+    margin: 12px 0;
+}
+.report-progress-fill {
+    height: 100%;
+    width: 0;
+    background: #57936a;
+    transition: width .4s;
+}
+.report-message { color: #776b62; font-size: 13px; margin-top: 12px; }
+@media(max-width:700px) {
+    .report-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .report-columns { grid-template-columns: 1fr; }
+    .report-section { padding: 14px; }
+}
+</style>
+
+<section class="report-section" id="todoReports">
+    <div class="report-heading">
+        <h2>รายงานสรุปงาน</h2>
+        <button class="report-refresh" id="reportRefresh" type="button">
+            รีเฟรชรายงาน
+        </button>
+    </div>
+
+    <div class="report-cards">
+        <div class="report-card">
+            <span>งานทั้งหมด</span>
+            <strong id="rTotal">0</strong>
+        </div>
+        <div class="report-card">
+            <span>รอดำเนินการ</span>
+            <strong id="rPending">0</strong>
+        </div>
+        <div class="report-card">
+            <span>กำลังดำเนินการ</span>
+            <strong id="rProgress">0</strong>
+        </div>
+        <div class="report-card">
+            <span>เสร็จสิ้น</span>
+            <strong id="rCompleted">0</strong>
+        </div>
+    </div>
+
+    <div class="report-columns">
+        <div class="report-panel">
+            <h3>สถานะงาน</h3>
+            <div class="report-row">
+                <div class="report-row-label">
+                    <span>รอดำเนินการ</span><strong id="rPendingLabel">0</strong>
+                </div>
+                <div class="report-track">
+                    <div class="report-fill" id="rPendingBar"></div>
+                </div>
+            </div>
+            <div class="report-row">
+                <div class="report-row-label">
+                    <span>กำลังดำเนินการ</span><strong id="rProgressLabel">0</strong>
+                </div>
+                <div class="report-track">
+                    <div class="report-fill orange" id="rProgressBar"></div>
+                </div>
+            </div>
+            <div class="report-row">
+                <div class="report-row-label">
+                    <span>เสร็จสิ้น</span><strong id="rCompletedLabel">0</strong>
+                </div>
+                <div class="report-track">
+                    <div class="report-fill green" id="rCompletedBar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="report-panel">
+            <h3>ระดับความสำคัญ</h3>
+            <div class="report-row">
+                <div class="report-row-label">
+                    <span>ต่ำ (Low)</span><strong id="rLowLabel">0</strong>
+                </div>
+                <div class="report-track">
+                    <div class="report-fill green" id="rLowBar"></div>
+                </div>
+            </div>
+            <div class="report-row">
+                <div class="report-row-label">
+                    <span>ปานกลาง (Medium)</span><strong id="rMediumLabel">0</strong>
+                </div>
+                <div class="report-track">
+                    <div class="report-fill orange" id="rMediumBar"></div>
+                </div>
+            </div>
+            <div class="report-row">
+                <div class="report-row-label">
+                    <span>สูง (High)</span><strong id="rHighLabel">0</strong>
+                </div>
+                <div class="report-track">
+                    <div class="report-fill" id="rHighBar"></div>
+                </div>
+            </div>
+            <div class="report-row">
+                <div class="report-row-label">
+                    <span>เร่งด่วน (Urgent)</span><strong id="rUrgentLabel">0</strong>
+                </div>
+                <div class="report-track">
+                    <div class="report-fill purple" id="rUrgentBar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-panel" style="margin-top:18px">
+        <h3>ความคืบหน้าโดยรวม</h3>
+        <strong id="rPercent">0%</strong>
+        <div class="report-progress">
+            <div class="report-progress-fill" id="rProgressFill"></div>
+        </div>
+        <div class="report-message" id="reportMessage">
+            กำลังโหลดข้อมูลรายงาน...
+        </div>
+    </div>
+</section>
+
+<script>
+(() => {
+    const API = "http://localhost:3000/api";
+
+    function setText(id, value) {
+        document.getElementById(id).textContent = value;
+    }
+
+    function setBar(id, value, total) {
+        const percent = total > 0 ? (value / total) * 100 : 0;
+        document.getElementById(id).style.width =
+            `${Math.min(100, percent)}%`;
+    }
+
+    async function loadReports() {
+        const token = localStorage.getItem("myTodoToken");
+        const message = document.getElementById("reportMessage");
+
+        if (!token) {
+            message.textContent = "กรุณาเข้าสู่ระบบเพื่อดูรายงาน";
+            return;
+        }
+
+        message.textContent = "กำลังโหลดข้อมูล...";
+
+        try {
+            const response = await fetch(`${API}/dashboard`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    response.status === 401
+                        ? "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่"
+                        : `โหลดรายงานไม่สำเร็จ (${response.status})`
+                );
+            }
+
+            const result = await response.json();
+            const data = result.summary ?? result;
+
+            const total = Number(data.TotalTasks ?? data.totalTasks ?? 0);
+            const pending = Number(data.PendingTasks ?? data.pendingTasks ?? 0);
+            const progress = Number(data.InProgressTasks ?? data.inProgressTasks ?? 0);
+            const completed = Number(data.CompletedTasks ?? data.completedTasks ?? 0);
+
+            const low = Number(data.LowTasks ?? data.lowTasks ?? 0);
+            const medium = Number(data.MediumTasks ?? data.mediumTasks ?? 0);
+            const high = Number(data.HighTasks ?? data.highTasks ?? 0);
+            const urgent = Number(data.UrgentTasks ?? data.urgentTasks ?? 0);
+
+            setText("rTotal", total);
+            setText("rPending", pending);
+            setText("rProgress", progress);
+            setText("rCompleted", completed);
+
+            setText("rPendingLabel", pending);
+            setText("rProgressLabel", progress);
+            setText("rCompletedLabel", completed);
+
+            setText("rLowLabel", low);
+            setText("rMediumLabel", medium);
+            setText("rHighLabel", high);
+            setText("rUrgentLabel", urgent);
+
+            setBar("rPendingBar", pending, total);
+            setBar("rProgressBar", progress, total);
+            setBar("rCompletedBar", completed, total);
+
+            setBar("rLowBar", low, total);
+            setBar("rMediumBar", medium, total);
+            setBar("rHighBar", high, total);
+            setBar("rUrgentBar", urgent, total);
+
+            const percent = total > 0
+                ? Math.round((completed / total) * 100)
+                : 0;
+
+            setText("rPercent", `${percent}%`);
+            document.getElementById("rProgressFill").style.width =
+                `${percent}%`;
+
+            message.textContent =
+                `อัปเดตจากฐานข้อมูลสำเร็จ · งานเสร็จแล้ว ${completed} จาก ${total} งาน`;
+
+        } catch (error) {
+            console.error("Report error:", error);
+            message.textContent = error.message;
+        }
+    }
+
+    document.getElementById("reportRefresh")
+        .addEventListener("click", loadReports);
+
+    loadReports();
+    window.addEventListener("focus", loadReports);
+})();
+</script>
+
+<style>
+.notification-section {
+    margin: 25px 0;
+    padding: 22px;
+    background: #fffdf9;
+    border: 1px solid #eee5dc;
+    border-radius: 16px;
+    color: #302923;
+}
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.notification-header h2 { margin: 0; }
+.notification-actions { display: flex; gap: 8px; }
+.notification-actions button {
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    cursor: pointer;
+}
+#notificationRefresh { background: #eee5dc; color: #302923; }
+#notificationReadAll { background: #a9443d; color: white; }
+.notification-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    margin-top: 10px;
+    border: 1px solid #eee5dc;
+    border-radius: 11px;
+    background: #fff;
+}
+.notification-item.unread {
+    background: #fff7f3;
+    border-left: 4px solid #a9443d;
+}
+.notification-info { min-width: 0; }
+.notification-message { font-weight: 600; overflow-wrap: anywhere; }
+.notification-meta { color: #85786f; font-size: 12px; margin-top: 6px; }
+.notification-type { font-size: 12px; color: #a9443d; margin-top: 4px; }
+.notification-read {
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 7px;
+    background: #eee5dc;
+    padding: 8px 10px;
+    cursor: pointer;
+}
+.notification-empty { color: #85786f; padding: 20px 0; }
+.notification-count {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: #a9443d;
+    color: white;
+    font-size: 12px;
+}
+@media(max-width:550px) {
+    .notification-section { padding: 14px; }
+    .notification-item { align-items: flex-start; }
+}
+</style>
+
+
+<section class="notification-section" id="todoNotifications">
+    <div class="notification-header">
+        <div>
+            <h2>
+                การแจ้งเตือน
+                <span class="notification-count" id="notificationCount">0</span>
+            </h2>
+            <p>ติดตามงานใกล้ถึงกำหนดและงานที่เลยกำหนด</p>
+        </div>
+
+        <div class="notification-actions">
+            <button type="button" id="notificationRefresh">รีเฟรช</button>
+            <button type="button" id="notificationReadAll">อ่านทั้งหมด</button>
+        </div>
+    </div>
+
+    <div id="notificationList">
+        <div class="notification-empty">กำลังโหลดการแจ้งเตือน...</div>
+    </div>
+</section>
+
+<script>
+(() => {
+    const API = "http://localhost:3000/api/notifications";
+
+    const list = document.getElementById("notificationList");
+    const count = document.getElementById("notificationCount");
+    const refreshButton = document.getElementById("notificationRefresh");
+    const readAllButton = document.getElementById("notificationReadAll");
+
+    if (!list || !count || !refreshButton || !readAllButton) return;
+
+    function getToken() {
+        return localStorage.getItem("myTodoToken");
+    }
+
+    async function request(url, options = {}) {
+        const token = getToken();
+
+        if (!token) {
+            throw new Error("กรุณาเข้าสู่ระบบก่อน");
+        }
+
+        const response = await fetch(url, {
+            ...options,
+            headers: {
+                Authorization: `Bearer ${token}`,
+                ...(options.body ? { "Content-Type": "application/json" } : {}),
+                ...(options.headers || {})
+            }
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.message || `HTTP ${response.status}`);
+        }
+
+        return data;
+    }
+
+    function isRead(item) {
+        return item.IsRead === true ||
+               item.IsRead === 1 ||
+               item.IsRead === "1";
+    }
+
+    function formatDate(value) {
+        if (!value) return "";
+
+        return new Date(value).toLocaleString("th-TH", {
+            dateStyle: "short",
+            timeStyle: "medium"
+        });
+    }
+
+    function render(items) {
+        list.replaceChildren();
+
+        const unreadItems = items.filter(item => !isRead(item));
+        count.textContent = unreadItems.length;
+
+        readAllButton.disabled = unreadItems.length === 0;
+
+        if (items.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "notification-empty";
+            empty.textContent = "ยังไม่มีการแจ้งเตือน";
+            list.appendChild(empty);
+            return;
+        }
+
+        items.forEach(item => {
+            const read = isRead(item);
+
+            const card = document.createElement("div");
+            card.className = "notification-item" + (read ? " is-read" : " unread");
+
+            const info = document.createElement("div");
+            info.className = "notification-info";
+
+            const message = document.createElement("div");
+            message.className = "notification-message";
+            message.textContent = item.Message || "มีการแจ้งเตือนใหม่";
+
+            const type = document.createElement("div");
+            type.className = "notification-type";
+            type.textContent =
+                item.NotificationType === "Overdue"
+                    ? "งานเลยกำหนด"
+                    : "งานใกล้ถึงกำหนด";
+
+            const date = document.createElement("div");
+            date.className = "notification-meta";
+            date.textContent = formatDate(item.CreatedAt);
+
+            const status = document.createElement("div");
+            status.className = "notification-meta";
+            status.textContent = read ? "อ่านแล้ว" : "ยังไม่ได้อ่าน";
+
+            info.append(message, type, date, status);
+            card.appendChild(info);
+
+            if (!read) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "notification-read";
+                button.textContent = "อ่านแล้ว";
+
+                button.addEventListener("click", async () => {
+                    button.disabled = true;
+
+                    try {
+                        await request(`${API}/${item.NotificationID}/read`, {
+                            method: "PATCH"
+                        });
+
+                        await loadNotifications();
+                    } catch (error) {
+                        button.disabled = false;
+                        alert(error.message);
+                    }
+                });
+
+                card.appendChild(button);
+            }
+
+            list.appendChild(card);
+        });
+    }
+
+    async function loadNotifications() {
+        refreshButton.disabled = true;
+
+        try {
+            const data = await request(API);
+            render(data.notifications || []);
+        } catch (error) {
+            list.textContent = error.message;
+            count.textContent = "0";
+        } finally {
+            refreshButton.disabled = false;
+        }
+    }
+
+    refreshButton.addEventListener("click", loadNotifications);
+
+    readAllButton.addEventListener("click", async () => {
+        readAllButton.disabled = true;
+
+        try {
+            await request(`${API}/read-all`, {
+                method: "PATCH"
+            });
+
+            await loadNotifications();
+        } catch (error) {
+            alert(error.message);
+            readAllButton.disabled = false;
+        }
+    });
+
+    loadNotifications();
+
+    setInterval(() => {
+        if (getToken()) loadNotifications();
+    }, 60000);
+
+    window.addEventListener("focus", () => {
+        if (getToken()) loadNotifications();
+    });
+})();
+</script>
+
+<script>
+(() => {
+    const API = "http://localhost:3000/api/notifications";
+    const list = document.getElementById("notificationList");
+    const count = document.getElementById("notificationCount");
+
+    function getToken() {
+        return localStorage.getItem("myTodoToken");
+    }
+
+    function formatDate(value) {
+        if (!value) return "";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "";
+        return date.toLocaleString("th-TH");
+    }
+
+    async function request(url, options = {}) {
+        const token = getToken();
+        if (!token) throw new Error("กรุณาเข้าสู่ระบบก่อน");
+
+        const response = await fetch(url, {
+            ...options,
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+                ...(options.headers || {})
+            }
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data.message || "เกิดข้อผิดพลาด");
+        }
+        return data;
+    }
+
+    function render(items) {
+        list.replaceChildren();
+
+        const unread = items.filter(item =>
+            !(
+                item.IsRead === true ||
+                item.IsRead === 1 ||
+                item.IsRead === "1"
+            )
+        ).length;
+
+        count.textContent = unread;
+
+        if (items.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "notification-empty";
+            empty.textContent = "ยังไม่มีการแจ้งเตือน";
+            list.appendChild(empty);
+            return;
+        }
+
+        items.forEach(item => {
+            const card = document.createElement("div");
+           const isRead =
+                item.IsRead === true ||
+                item.IsRead === 1 ||
+                 item.IsRead === "1";
+            card.className = "notification-item" + (isRead ? "" : " unread");
+
+            const info = document.createElement("div");
+            info.className = "notification-info";
+
+            const message = document.createElement("div");
+            message.className = "notification-message";
+            message.textContent = item.Message || "มีการแจ้งเตือนใหม่";
+
+            const type = document.createElement("div");
+            type.className = "notification-type";
+            type.textContent =
+                item.NotificationType === "Overdue"
+                    ? "งานเลยกำหนด"
+                    : "งานใกล้ถึงกำหนด";
+
+            const date = document.createElement("div");
+            date.className = "notification-meta";
+            date.textContent = formatDate(item.CreatedAt);
+
+            info.append(message, type, date);
+            card.appendChild(info);
+
+            if (!isRead) {
+                const button = document.createElement("button");
+                button.className = "notification-read";
+                button.type = "button";
+                button.textContent = "อ่านแล้ว";
+
+                button.addEventListener("click", async () => {
+                    try {
+                        await request(`${API}/${item.NotificationID}/read`, {
+                            method: "PATCH"
+                        });
+                        await loadNotifications();
+                    } catch (error) {
+                        alert(error.message);
+                    }
+                });
+
+                card.appendChild(button);
+            }
+
+            list.appendChild(card);
+        });
+    }
+
+    async function loadNotifications() {
+        try {
+            const data = await request(API);
+            render(data.notifications || []);
+        } catch (error) {
+            list.textContent = error.message;
+        }
+    }
+
+    document.getElementById("notificationRefresh")
+        .addEventListener("click", loadNotifications);
+
+    document.getElementById("notificationReadAll")
+        .addEventListener("click", async () => {
+            try {
+                await request(`${API}/read-all`, { method: "PATCH" });
+                await loadNotifications();
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+
+    loadNotifications();
+    setInterval(loadNotifications, 60000);
+    window.addEventListener("focus", loadNotifications);
+})();
+</script>
+
 
 </body>
 </html>
